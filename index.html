@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Razorpay Checkout</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  </head>
+  <body>
+    <script>
+      document.addEventListener("message", function (event) {
+        try {
+          const data = JSON.parse(event.data);
+
+          var options = {
+            key: data.key,
+            amount: data.amount,
+            currency: data.currency,
+            name: data.name,
+            description: data.description,
+            image: data.image,
+
+            prefill: {
+              name: data.prefill.name,
+              email: data.prefill.email,
+              contact: data.prefill.contact,
+            },
+
+            notes: data.notes || {},
+
+            theme: { color: "#3399cc" },
+
+            handler: function (response) {
+              window.ReactNativeWebView.postMessage(
+                JSON.stringify({ event: "PAYMENT_SUCCESS", data: response })
+              );
+            },
+            modal: {
+              ondismiss: function () {
+                window.ReactNativeWebView.postMessage(
+                  JSON.stringify({ event: "PAYMENT_CANCELLED" })
+                );
+              },
+            },
+          };
+
+          var rzp1 = new Razorpay(options);
+          rzp1.open();
+        } catch (e) {
+          window.ReactNativeWebView.postMessage(
+            JSON.stringify({ event: "ERROR", error: e.message })
+          );
+        }
+      });
+    </script>
+  </body>
+</html>
